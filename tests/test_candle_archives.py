@@ -112,7 +112,7 @@ def test_is_aligned_rejects_off_grid_and_naive_timestamps() -> None:
     assert is_aligned(EPOCH_DAY, "1d")
     assert not is_aligned(EPOCH_DAY + timedelta(hours=7), "1d")
     assert is_aligned(EPOCH_DAY + timedelta(hours=7), "1h")
-    assert not is_aligned(datetime(2016, 1, 1), "1d")  # noqa: DTZ001 - naive on purpose
+    assert not is_aligned(datetime(2016, 1, 1), "1d")  # naive on purpose
 
 
 def test_drop_uncommitted_trims_a_bar_whose_close_has_not_happened() -> None:
