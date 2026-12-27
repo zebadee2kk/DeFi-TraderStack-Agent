@@ -54,7 +54,9 @@ def _pearson(xs: Sequence[float], ys: Sequence[float]) -> float | None:
     return sum(x * y for x, y in zip(dx, dy, strict=True)) / math.sqrt(sx * sy)
 
 
-def _fisher_ci(correlation: float | None, n: int, alpha: float) -> tuple[float | None, float | None]:
+def _fisher_ci(
+    correlation: float | None, n: int, alpha: float
+) -> tuple[float | None, float | None]:
     if correlation is None or n <= 3:
         return None, None
     r = max(-0.999999, min(0.999999, correlation))
@@ -146,7 +148,11 @@ def evaluate_feature_family(
     return sorted(
         output,
         key=lambda result: (
-            -(abs(result.discovery_correlation) if result.discovery_correlation is not None else -1.0),
+            -(
+                abs(result.discovery_correlation)
+                if result.discovery_correlation is not None
+                else -1.0
+            ),
             result.feature,
         ),
     )

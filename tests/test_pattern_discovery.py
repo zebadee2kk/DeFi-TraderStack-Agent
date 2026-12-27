@@ -89,6 +89,7 @@ def test_holdout_label_changes_cannot_change_discovery_score() -> None:
     assert changed.discovery_correlation == baseline.discovery_correlation
     assert changed.holdout_correlation != baseline.holdout_correlation
 
+
 def test_invalid_family_controls_are_rejected() -> None:
     with pytest.raises(ValueError, match="at least one feature"):
         evaluate_feature_family(_rows(), features=())
