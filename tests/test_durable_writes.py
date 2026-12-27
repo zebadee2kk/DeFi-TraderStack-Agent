@@ -24,6 +24,13 @@ from traderstack.portfolio import InMemoryPortfolioBook
 from traderstack.risk_audit import JsonlRiskAuditTrail
 from traderstack.service import ContinuousPaperService
 
+# These tests map each fsynced fd back to its path through /proc, which only
+# Linux has. The writers themselves are portable; only this check is not (#233).
+requires_proc_fd = pytest.mark.skipif(
+    not Path("/proc/self/fd").is_dir(),
+    reason="needs /proc/self/fd (Linux) to map a synced file descriptor to its path",
+)
+
 
 def _track_fsync(monkeypatch: pytest.MonkeyPatch) -> list[str]:
     """Record the path of every fd passed to ``os.fsync`` (Linux /proc)."""
@@ -43,6 +50,7 @@ def _track_fsync(monkeypatch: pytest.MonkeyPatch) -> list[str]:
     return synced
 
 
+@requires_proc_fd
 def test_write_atomic_fsyncs_the_file_and_the_directory(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
@@ -57,6 +65,7 @@ def test_write_atomic_fsyncs_the_file_and_the_directory(
     assert any(Path(entry).resolve() == tmp_path.joinpath("state").resolve() for entry in synced)
 
 
+@requires_proc_fd
 def test_append_jsonl_fsyncs_each_record(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     synced = _track_fsync(monkeypatch)
     path = tmp_path / "audit" / "runtime.jsonl"
@@ -67,6 +76,7 @@ def test_append_jsonl_fsyncs_each_record(tmp_path: Path, monkeypatch: pytest.Mon
     assert any(Path(entry).resolve() == tmp_path.joinpath("audit").resolve() for entry in synced)
 
 
+@requires_proc_fd
 def test_directory_fsync_failure_is_best_effort(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
@@ -101,6 +111,7 @@ def test_read_text_strict_empty_file_is_halt(tmp_path: Path) -> None:
         read_text_strict(path, what="execution ledger")
 
 
+@requires_proc_fd
 @pytest.mark.asyncio
 async def test_ledger_store_save_fsyncs(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     synced = _track_fsync(monkeypatch)
@@ -121,6 +132,7 @@ async def test_ledger_store_save_fsyncs(tmp_path: Path, monkeypatch: pytest.Monk
     assert any(Path(entry).resolve() == tmp_path.resolve() for entry in synced)
 
 
+@requires_proc_fd
 @pytest.mark.asyncio
 async def test_checkpoint_store_save_fsyncs(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
@@ -161,6 +173,7 @@ async def test_corrupt_checkpoint_raises(tmp_path: Path) -> None:
         await store.load()
 
 
+@requires_proc_fd
 @pytest.mark.asyncio
 async def test_audit_sinks_fsync(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     from datetime import UTC, datetime
@@ -188,6 +201,7 @@ async def test_audit_sinks_fsync(tmp_path: Path, monkeypatch: pytest.MonkeyPatch
     assert any(entry.endswith("runtime.jsonl") for entry in synced)
 
 
+@requires_proc_fd
 def test_risk_audit_fsyncs(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     from traderstack.config import Settings
     from traderstack.models import PortfolioSnapshot, Side, TradeProposal

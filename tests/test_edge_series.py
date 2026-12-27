@@ -250,6 +250,10 @@ async def test_bitmex_funding_uses_settlement_not_daily_restatement() -> None:
 
 @pytest.mark.asyncio
 async def test_htx_funding_uses_funding_rate_not_premium() -> None:
+    # Relative to now: the fetcher drops rows older than now - lookback_days,
+    # so fixed dates would make this test expire (#233).
+    newest = datetime.now(UTC) - timedelta(days=1)
+    oldest = newest - timedelta(hours=8)
     pages = [
         {
             "status": "ok",
@@ -258,13 +262,13 @@ async def test_htx_funding_uses_funding_rate_not_premium() -> None:
                 "total_size": 2,
                 "data": [
                     {
-                        "funding_time": "1727006400000",
+                        "funding_time": str(int(newest.timestamp() * 1000)),
                         "funding_rate": "0.0001",
                         "realized_rate": None,
                         "avg_premium_index": "0.012",
                     },
                     {
-                        "funding_time": "1726977600000",
+                        "funding_time": str(int(oldest.timestamp() * 1000)),
                         "funding_rate": "-0.0002",
                         "realized_rate": None,
                         "avg_premium_index": "-0.003",
